@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchGrid: FIFA Spatial Base Pitch</title>
+    
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- html2canvas for Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <article class="article-wrap">
+        <span class="article-tag">Spatial Football Analytics • Article #1</span>
+        <h1 class="article-title">PitchGrid: Building a FIFA-Standard Spatial Engine (105m × 68m)</h1>
+        
+        <div class="article-byline">
+            <span>By <span class="author-name">Ahmed Bahaa</span></span>
+            <span>•</span>
+            <span>3 min read</span>
+            <span>•</span>
+            <span>SRID 0 Euclidean Framework</span>
+        </div>
+
+        <p class="first-letter">
+            In modern tactical analysis, static pitch images are a hidden bottleneck. While they look great in presentations, they are topologically blind—they cannot measure player distances, compute passing lanes, or evaluate shot angles dynamically.
+        </p>
+
+        <div class="pull-quote">
+            "A pitch shouldn't just be a background graphic; it needs to be a fully metric spatial database."
+        </div>
+
+        <p>
+            To solve this, I constructed a pure 2D Euclidean coordinate system ($105\text{m} \times 68\text{m}$) using Leaflet.js and PostGIS. Every pixel on this surface directly maps to real physical meters, giving analysts a live computational canvas.
+        </p>
+
+        <!-- Figure Container -->
+        <div class="interactive-figure" id="captureFrame">
+            <div id="map-container">
+                <div id="map"></div>
+            </div>
+            <div class="figure-caption">
+                <span><b>Figure 1:</b> Live 105m × 68m Spatial Pitch Frame</span>
+                <div class="interactive-pills">
+                    <button class="pill-btn" id="gridBtn" onclick="toggleTacticalGrid()">📐 Grid</button>
+                    <button class="pill-btn" id="channelsBtn" onclick="toggle5Channels()">🗺️ 5 Channels & Zone 14</button>
+                    <button class="pill-btn" id="coneBtn" onclick="toggleShotCone()">🎯 Shot Angle</button>
+                    <button class="pill-btn clear-btn" onclick="clearPitchCanvas()">🧹 Clear</button>
+                    <button class="pill-btn export-btn" onclick="exportPitchImage()">📷 Export (PNG)</button>
+                </div>
+            </div>
+
+            <!-- Summary Report Container -->
+            <div class="summary-container">
+                <div class="summary-header">
+                    <div class="summary-title">⚽ FIFA Standard Base Pitch Frame (105m x 68m)</div>
+                    <span class="summary-tag">Spatial PostGIS Engine Ready</span>
+                </div>
+                <p class="summary-text">
+                    This is the digital base pitch frame conforming to FIFA standard dimensions (105m x 68m). Built using a planar Spatial Coordinate Reference System (SRID = 0), serving as the core infrastructure to integrate with PostGIS spatial databases and apply all tactical analysis algorithms in upcoming sessions.
+                </p>
+                <div class="summary-footer">
+                    <span><b>Pitch Area:</b> 7,140 m² // <b>Precision:</b> Double Precision Floating-Point</span>
+                    <span><b>CRS:</b> Simple Euclidean Plane (SRID 0)</span>
+                </div>
+            </div>
+        </div>
+
+        <p>
+            By storing this model in <b>PostGIS</b> using SRID 0, we can run real-time spatial SQL queries to detect half-space entries, line-breaking passes, and defensive compact zones in milliseconds:
+        </p>
+
+        <!-- Collapsible Code Panel -->
+        <div class="code-container">
+            <button class="code-toggle-btn" id="toggleCodeBtn" onclick="toggleCodePanel()">
+                <span>⚡ PostGIS Spatial Logic (SRID 0)</span>
+                <span style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 11px; font-weight: normal; color: #94a3b8;">Click to inspect SQL</span>
+                    <span class="toggle-icon">▼</span>
+                </span>
+            </button>
+
+            <div class="code-content" id="codeContent">
+                <div class="code-header-tabs">
+                    <span>Preset Queries</span>
+                    <div class="sql-tabs">
+                        <button class="sql-tab active" onclick="switchSql('schema', this)">Schema</button>
+                        <button class="sql-tab" onclick="switchSql('halfspace', this)">Half-Space</button>
+                        <button class="sql-tab" onclick="switchSql('shot', this)">Shot Cone</button>
+                    </div>
+                </div>
+                <pre class="code-snippet" id="sqlBox"><span style="color:#64748b;">-- 1. Create spatial table for player tracking & events</span>
+<span style="color:#38bdf8;">CREATE TABLE</span> pitch_events (
+    id <span style="color:#f43f5e;">SERIAL PRIMARY KEY</span>,
+    player_id <span style="color:#f43f5e;">INT</span>,
+    event_type <span style="color:#f43f5e;">VARCHAR(50)</span>,
+    geom <span style="color:#f43f5e;">geometry(Point, 0)</span> <span style="color:#64748b;">-- Metric 2D Plane</span>
+);
+
+<span style="color:#64748b;">-- 2. Define pitch bounds envelope (105m x 68m)</span>
+<span style="color:#38bdf8;">SELECT</span> ST_MakeEnvelope(0, 0, 105, 68, 0) <span style="color:#38bdf8;">AS</span> pitch_bounds;</pre>
+            </div>
+        </div>
+
+        <p>
+            This metric engine forms the groundwork for our upcoming performance analytics series, where raw event data will be transformed into actionable tactical insights.
+        </p>
+
+        
+        <!-- Serial Continuity Navigation Bar -->
+        <nav class="series-nav">
+            <div class="nav-item prev disabled">
+                <span class="nav-label">← Previous Article</span>
+                <span class="nav-title">First Article in Series</span>
+            </div>
+            <div class="series-badge">
+                <span>PitchGrid Series</span>
+                <span class="series-count">Article 1 of 1</span>
+            </div>
+            <a href="#" class="nav-item next">
+                <span class="nav-label">Next Article →</span>
+                <span class="nav-title">#2: Passing Networks & Spatial Density</span>
+            </a>
+        </nav>
+
+        <footer class="article-footer">
+            Designed & Written by <b>Ahmed Bahaa Abd Ellatif</b>
+        </footer>
+    </article>
+
+    <!-- Custom JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
